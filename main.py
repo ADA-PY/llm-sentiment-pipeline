@@ -1,49 +1,46 @@
+import time
 from google import genai
 
-client = genai.Client(api_key="geminiapikey")
+client = genai.Client(api_key=INPUTYOURGEMINIAPIKEY)
 
-posts = [
-    "Tesco's new pricing is brilliant",
-    "Sainsbury's let me down again",
-    "Love shopping at Tesco",
-    "Tesco recall is a disaster",
-    "Aldi prices beat everyone",
-    "Why is Sainsbury's so slow",
-    "Tesco and Aldi both impressed me",
-]
 
-pos = 0
-neu = 0
-neg = 0
-unkn = 0
+posts = []
+
+
+with open ("posts.txt") as f:
+    for line in f:
+        posts.append(line.strip())
+    
+
+print(posts)
 
 sentiment = {}
-tally = {}
+tally = {"Positive": 0, "Neutral": 0, "Negative": 0, "Unknown": 0}
 
 for line in posts:
-    interaction = client.interactions.create(model="gemini-2.5-flash-lite", input="Classify the following post as positive, negative, or neutral(output solely the word no other punctiaruion or symbols and make sure capitalise first letter): " + line)
+    interaction = client.interactions.create(model="gemini-2.5-flash-lite", input="Classify the following post as positive, negative, or neutral(output solely the word no other punctiaruion or symbols and make sure no capitalise first letter): " + line)
     result = interaction.output_text
     trimmed = result.lower().strip()
+    
     if trimmed == "positive":
-        pos = pos + 1
+        tally["Positive"] += 1
         sentiment[line] = "Positive"
 
     elif trimmed == "negative":
-        neg = neg + 1
+        tally["Negative"] += 1
         sentiment[line] = "Negative"
 
     elif trimmed == "neutral":
-        neu = neu + 1
+        tally["Neutral"] += 1
         sentiment[line] = "Neutral"
 
     else:
-        unkn = unkn + 1
+        tally["Unknown"] += 1
         sentiment[line] = "Unknown"
 
-    tally["Positive"] = pos
-    tally["Neutral"] = neu
-    tally["Negative"] = neg
-    tally["Unknown"] = unkn
+    time.sleep(3.4)
 
 
-print(sentiment["Positive"])
+
+print(tally)
+print(sentiment)
